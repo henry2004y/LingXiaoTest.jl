@@ -18,13 +18,13 @@ function maxwellian_em_dispersion(
     pop_p = Population(
         Proton, BiMaxwellian;
         n = n,
-        T_para = Ti_para_eV * PlasmaPopulations.E_SI / PlasmaPopulations.KB_SI,
-        T_perp = Ti_perp_eV * PlasmaPopulations.E_SI / PlasmaPopulations.KB_SI,
+        T_para = Float64(Ti_para_eV),
+        T_perp = Float64(Ti_perp_eV),
     )
     pop_e = Population(
         Electron, BiMaxwellian;
         n = n,
-        T = Te_eV * PlasmaPopulations.E_SI / PlasmaPopulations.KB_SI,
+        T = Float64(Te_eV),
     )
     plasma = Plasma(pop_p, pop_e; B0 = Float64.(B0))
     di = PlasmaPopulations.inertial_length(Proton, n)

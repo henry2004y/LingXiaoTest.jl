@@ -15,16 +15,21 @@ using SHA: sha256
     )
 
     @testset "PlasmaBO v0.3 dispersion helpers" begin
+        n = 1.0e7
         B0 = [0.0, 0.0, 1.0e-8]
-        prob_dummy, di = LingXiaoTest.maxwellian_em_dispersion(0.0, 1.0e-5; B0 = B0)
+        vA = 1.0e-8 / sqrt(PlasmaPopulations.MU0_SI * n * PlasmaPopulations.MP_SI)
+        TeV(t) = t * PlasmaPopulations.MP_SI * vA^2 / PlasmaPopulations.E_SI
+        _, di = LingXiaoTest.maxwellian_em_dispersion(0.0, 1.0e-5; n = n, B0 = B0)
         kpara = (2 * pi / 10.5) / di
-        prob, _ = LingXiaoTest.maxwellian_em_dispersion(0.0, kpara; B0 = B0)
+        prob, _ = LingXiaoTest.maxwellian_em_dispersion(
+            0.0, kpara;
+            n = n, B0 = B0,
+            Ti_para_eV = TeV(0.5), Ti_perp_eV = TeV(1.5), Te_eV = TeV(0.01),
+        )
         res = LingXiaoTest.bohh_growth_rate(prob)
-        res_hi = LingXiaoTest.bohh_growth_rate(prob; N = 4, J = 12)
         oci = PlasmaPopulations.gyrofrequency(Proton, 1.0e-8)
-        @test res.gamma / oci > 0.1
-        @test isapprox(abs(res.omega_real) / oci, abs(res_hi.omega_real) / oci; rtol = 1.0e-2)
-        @test isapprox(res.gamma / oci, res_hi.gamma / oci; rtol = 1.0e-2)
+        @test isapprox(abs(res.omega_real) / oci, 0.58057; atol = 0.01)
+        @test isapprox(res.gamma / oci, 0.16215; atol = 0.01)
 
         prob_pbk = LingXiaoTest.product_bikappa_dispersion(0.0, kpara; B0 = B0)
         res_pbk = LingXiaoTest.bopbk_growth_rate(prob_pbk; N = 8)

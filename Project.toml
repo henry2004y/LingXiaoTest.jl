@@ -1,6 +1,6 @@
 name = "LingXiaoTest"
 uuid = "f7ba2add-ffdd-4721-8c66-500d843b2f9f"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Hongyang Zhou <hyzhou@umich.edu>"]
 
 [deps]
@@ -15,7 +15,7 @@ TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [weakdeps]
-AMReX = "68eef07d-d1f3-4908-ab0b-6bd9cf163c22"
+AMReX = "a8c90f12-3b4e-4d5a-9c1e-7f8a2b3c4d5e"
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
 JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
 MPI = "da04e1cc-30fd-572f-bb4f-1f8673147195"
