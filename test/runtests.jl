@@ -79,4 +79,22 @@ using SHA: sha256
             @test verify_figure_hashes(toml_path, dir) == 1
         end
     end
+
+    @testset "run_grouped_tests" begin
+        mktempdir() do dir
+            write(joinpath(dir, "t_alpha.jl"), "@test 1 + 1 == 2\n")
+            write(joinpath(dir, "t_beta.jl"), "@test 2 * 3 == 6\n")
+            groups = [
+                "Group A" => ["t_alpha.jl"],
+                "Group B" => ["t_beta.jl"],
+            ]
+            withenv("JULIA_TEST_WORKERS" => "1") do
+                run_grouped_tests(dir, groups; args = String[])
+                run_grouped_tests(dir, groups; args = ["alpha"])
+            end
+            withenv("JULIA_TEST_WORKERS" => "2") do
+                run_grouped_tests(dir, groups; args = String[])
+            end
+        end
+    end
 end
