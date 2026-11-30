@@ -22,6 +22,7 @@ include("hygiene.jl")
 include("dispersion.jl")
 include("batsrus_verify.jl")
 include("parallel_runner.jl")
+include("verification.jl")
 
 export run_hygiene_checks
 export run_advisory_jet
@@ -31,5 +32,6 @@ export bohh_growth_rate, bopbk_growth_rate
 export maxwellian_em_dispersion, product_bikappa_dispersion
 export verify_batsrus_out
 export run_grouped_tests
+export mms_convergence_rate, verify_convergence_order, check_conservation, @test_zero_alloc
 
 end # module LingXiaoTest

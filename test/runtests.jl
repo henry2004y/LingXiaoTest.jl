@@ -97,4 +97,27 @@ using SHA: sha256
             end
         end
     end
+
+    @testset "M3A: verification helpers" begin
+        hs = [0.5, 0.25, 0.125, 0.0625]
+        errs2 = 0.2 .* hs .^ 2
+        @test mms_convergence_rate(hs, errs2) ≈ 2.0 atol = 1.0e-12
+        res = verify_convergence_order(hs, errs2; expected_order = 2.0, atol = 1.0e-6)
+        @test res.passed && res.rate ≈ 2.0 && res.expected_order == 2.0
+        res_fail = verify_convergence_order(hs, errs2; expected_order = 5.0, atol = 0.25)
+        @test !res_fail.passed
+        @test_throws DimensionMismatch mms_convergence_rate([0.5, 0.25], [1.0])
+        @test_throws ArgumentError mms_convergence_rate([0.5], [1.0])
+        @test_throws ArgumentError mms_convergence_rate([0.5, 0.5], [1.0, 0.25])
+
+        c_ok = check_conservation([10.0, 10.0 + 1.0e-6, 10.0 - 2.0e-6]; rtol = 1.0e-5)
+        @test c_ok.passed && isapprox(c_ok.max_abs_drift, 2.0e-6; rtol = 1.0e-8)
+        c_zero = check_conservation([0.0, 1.0e-14, -1.0e-14]; atol = 1.0e-12)
+        @test c_zero.passed && c_zero.max_rel_drift == 0.0
+        c_bad = check_conservation([1.0, 1.1]; rtol = 1.0e-3, atol = 1.0e-12)
+        @test !c_bad.passed
+
+        @noinline _sum_tuple(x, y) = x + y
+        @test_zero_alloc _sum_tuple(1.5, 2.5)
+    end
 end
