@@ -143,6 +143,8 @@ function run_grouped_tests(
             k => v for (k, v) in ENV
         )
         env_map["JULIA_NUM_THREADS"] = string(threads_per_worker)
+        env_map["OMP_NUM_THREADS"] = get(env_map, "OMP_NUM_THREADS", "1")
+        env_map["OPENBLAS_NUM_THREADS"] = get(env_map, "OPENBLAS_NUM_THREADS", "1")
         env_map["GKSwstype"] = get(env_map, "GKSwstype", "100")
         cmd = setenv(`$jcmd --project=$proj -e $script`, env_map)
         buf = IOBuffer()

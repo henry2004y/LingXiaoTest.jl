@@ -9,7 +9,11 @@ function _run_advisory_jet(
         kwargs...,
     )
     rep = JET.report_package(mod; kwargs...)
-    nreports = length(JET.get_reports(rep))
+    reports = JET.get_reports(rep)
+    nreports = length(reports)
+    if nreports > 0
+        println(stdout, rep)
+    end
     if strict && nreports > 0
         error("JET reported $nreports issues in $(nameof(mod)).")
     end

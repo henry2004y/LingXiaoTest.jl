@@ -176,6 +176,25 @@ function amrex_mpi_isroot()
 end
 
 """
+    run_amrex_mpi_test(script::AbstractString; ranks::Integer = 2, project::AbstractString = Base.active_project(), env::Dict{String, String} = Dict{String, String}())
+
+Execute an AMReX-cluster MPI test script via `AMReX_jll.MPICH_jll` `mpiexec`, stripping
+`LD_LIBRARY_PATH` and clamping `OMP_NUM_THREADS`/`OPENBLAS_NUM_THREADS` to `1`.
+"""
+function run_amrex_mpi_test(
+        script::AbstractString;
+        ranks::Integer = 2,
+        project::AbstractString = Base.active_project(),
+        env::Dict{String, String} = Dict{String, String}(),
+    )
+    ext = Base.get_extension(@__MODULE__, :LingXiaoTestAMReXExt)
+    if ext === nothing
+        error("AMReX must be loaded (`using AMReX`) before calling `run_amrex_mpi_test`.")
+    end
+    return ext._run_amrex_mpi_test(script; ranks = ranks, project = project, env = env)
+end
+
+"""
     verify_simulation_interface(sim::LingXiaoBase.AbstractPlasmaSimulation)
 
 Assert that `sim` implements the core `LingXiaoBase` getters (`simulation_time`,

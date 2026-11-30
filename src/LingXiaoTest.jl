@@ -26,7 +26,7 @@ include("parallel_runner.jl")
 export run_hygiene_checks
 export run_advisory_jet
 export verify_api_coverage, verify_figure_hashes, verify_simulation_interface, run_doctests
-export run_mpi_test, amrex_mpi_isroot
+export run_mpi_test, run_amrex_mpi_test, amrex_mpi_isroot
 export bohh_growth_rate, bopbk_growth_rate
 export maxwellian_em_dispersion, product_bikappa_dispersion
 export verify_batsrus_out
