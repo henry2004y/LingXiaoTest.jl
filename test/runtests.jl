@@ -1,4 +1,5 @@
 using Test
+using GPUArraysCore: GPUArraysCore
 using LingXiaoTest
 using Batsrus
 using LingXiaoBase
@@ -119,5 +120,46 @@ using SHA: sha256
 
         @noinline _sum_tuple(x, y) = x + y
         @test_zero_alloc _sum_tuple(1.5, 2.5)
+    end
+
+    @testset "Phase 0: GPU verification helpers" begin
+        a64 = [1.0, 2.0, 3.0]
+        b64 = [1.0, 2.0 + 1.0e-13, 3.0 - 1.0e-13]
+        res64 = verify_ka_cpu_parity(a64, b64)
+        @test res64.passed && res64.max_abs_err <= 2.0e-13
+
+        a32 = Float32[1.0, 2.0]
+        b32 = Float32[1.0, 2.0 + 1.0f-6]
+        res32 = verify_ka_cpu_parity(a32, b32)
+        @test res32.passed && res32.max_abs_err <= 2.0e-6
+
+        res_bad = verify_ka_cpu_parity([1.0, 2.0], [1.0, 2.1])
+        @test !res_bad.passed
+
+        @test_throws DimensionMismatch verify_ka_cpu_parity([1.0, 2.0], [1.0, 2.0, 3.0])
+
+        nt_ok = verify_ka_cpu_parity((; x = a64, y = 2.0), (; x = b64, y = 2.0 + 1.0e-14))
+        @test nt_ok.passed
+        t_ok = verify_ka_cpu_parity((a64, 3.0f0), (b64, 3.0f0))
+        @test t_ok.passed
+        @test_throws ArgumentError verify_ka_cpu_parity((; a = 1.0), (; b = 1.0))
+
+        GPUArraysCore.allowscalar() do
+            @test GPUArraysCore.assertscalar("outer_allowed") === nothing
+            res_inner = verify_allowscalar_free() do
+                @test_throws ErrorException GPUArraysCore.assertscalar("inner_disallowed")
+                return 42
+            end
+            @test res_inner == 42
+            @test GPUArraysCore.assertscalar("restored_allowed") === nothing
+        end
+
+        alloc_ok = check_alloc_regression(0, 0)
+        @test alloc_ok.passed && alloc_ok.delta_bytes == 0
+        alloc_tol = check_alloc_regression(64, 0; max_extra_bytes = 64)
+        @test alloc_tol.passed && alloc_tol.delta_bytes == 64
+        alloc_fail = check_alloc_regression(128, 0)
+        @test !alloc_fail.passed && alloc_fail.delta_bytes == 128
+        @test_throws ArgumentError check_alloc_regression(0, 0; max_extra_bytes = -1)
     end
 end

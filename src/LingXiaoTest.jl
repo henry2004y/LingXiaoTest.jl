@@ -23,6 +23,7 @@ include("dispersion.jl")
 include("batsrus_verify.jl")
 include("parallel_runner.jl")
 include("verification.jl")
+include("gpu_helpers.jl")
 
 export run_hygiene_checks
 export run_advisory_jet
@@ -33,5 +34,6 @@ export maxwellian_em_dispersion, product_bikappa_dispersion
 export verify_batsrus_out
 export run_grouped_tests
 export mms_convergence_rate, verify_convergence_order, check_conservation, @test_zero_alloc
+export verify_ka_cpu_parity, verify_allowscalar_free, check_alloc_regression
 
 end # module LingXiaoTest
