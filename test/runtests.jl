@@ -162,4 +162,6 @@ using SHA: sha256
         @test !alloc_fail.passed && alloc_fail.delta_bytes == 128
         @test_throws ArgumentError check_alloc_regression(0, 0; max_extra_bytes = -1)
     end
+
+    include("test_benchmarks.jl")
 end
